@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaFlow – Saltwater Energy for Coastal Security</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ocean: #0a1628;
+    --cyan: #00c8ff;
+    --teal: #00e5c0;
+    --gold: #ffd166;
+    --coral: #ff6b6b;
+    --white: #f0f8ff;
+    --muted: #8ab0cc;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--ocean); color: var(--white); font-family: 'Space Grotesk', sans-serif; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 20% 80%, rgba(0,200,255,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 20%, rgba(0,229,192,0.06) 0%, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 3rem;
+    background: rgba(6,16,32,0.88); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(0,200,255,0.15);
+  }
+  .nav-logo { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.3rem; color: var(--cyan); letter-spacing: 2px; }
+  .nav-logo span { color: var(--teal); }
+  nav ul { list-style: none; display: flex; gap: 2rem; }
+  nav ul a { color: var(--muted); text-decoration: none; font-size: 0.82rem; letter-spacing: 1px; text-transform: uppercase; transition: color 0.3s; }
+  nav ul a:hover { color: var(--cyan); }
+
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 7rem 2rem 4rem; overflow: hidden;
+  }
+  .hero-badge {
+    display: inline-block; background: rgba(0,200,255,0.1); border: 1px solid rgba(0,200,255,0.3);
+    color: var(--cyan); font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase;
+    padding: 0.4rem 1.2rem; border-radius: 50px; margin-bottom: 1.5rem;
+    animation: fadeInDown 0.8s ease both;
+  }
+  .hero h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 900; line-height: 1.1; animation: fadeInUp 0.9s 0.2s ease both; }
+  .hero h1 .hl { background: linear-gradient(90deg, var(--cyan), var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-sub { font-size: clamp(1rem, 2vw, 1.2rem); color: var(--muted); max-width: 580px; margin: 1.5rem auto; line-height: 1.7; animation: fadeInUp 0.9s 0.4s ease both; }
+  .hero-stats { display: flex; gap: 3rem; margin-top: 3rem; animation: fadeInUp 0.9s 0.6s ease both; }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Orbitron', sans-serif; font-size: 2rem; font-weight: 700; color: var(--cyan); }
+  .stat-label { font-size: 0.8rem; color: var(--muted); letter-spacing: 1px; }
+  .scroll-hint { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.4rem; color: var(--muted); font-size: 0.75rem; letter-spacing: 2px; animation: bounce 2s infinite; }
+  .scroll-hint::after { content: '↓'; font-size: 1.2rem; color: var(--cyan); }
+  .wave-bg { position: absolute; bottom: 0; left: 0; right: 0; height: 200px; opacity: 0.13; }
+
+  section { position: relative; z-index: 1; padding: 6rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .stag { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--cyan); margin-bottom: 0.75rem; }
+  h2 { font-family: 'Orbitron', sans-serif; font-size: clamp(1.5rem, 3vw, 2.4rem); margin-bottom: 1.5rem; line-height: 1.2; }
+  .div { width: 60px; height: 2px; background: linear-gradient(90deg, var(--cyan), transparent); margin-bottom: 2rem; }
+
+  .pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+  .pc { background: rgba(255,255,255,0.03); border: 1px solid rgba(0,200,255,0.12); border-radius: 16px; padding: 2rem; transition: border-color 0.3s, transform 0.3s; }
+  .pc:hover { border-color: rgba(0,200,255,0.4); transform: translateY(-4px); }
+  .ci { font-size: 2.5rem; margin-bottom: 1rem; }
+  .pc h3 { font-family: 'Orbitron', sans-serif; font-size: 1rem; color: var(--coral); margin-bottom: 0.75rem; }
+  .pc p { color: var(--muted); line-height: 1.7; font-size: 0.95rem; }
+  .irony { margin-top: 2rem; padding: 1.5rem 2rem; border-left: 3px solid var(--gold); background: rgba(255,209,102,0.06); border-radius: 0 12px 12px 0; font-size: 1.05rem; color: var(--gold); }
+
+  .vsec { background: rgba(0,0,0,0.35); border: 1px solid rgba(0,200,255,0.18); border-radius: 24px; padding: 2.5rem; margin: 2rem 0; }
+  .vtitle { font-family: 'Orbitron', sans-serif; font-size: 0.95rem; color: var(--cyan); margin-bottom: 1.5rem; text-align: center; letter-spacing: 3px; }
+  #pc { width: 100%; border-radius: 12px; background: #020d1a; display: block; }
+  .sdots { display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.2rem; }
+  .sdot { width: 28px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.1); transition: background 0.4s, width 0.3s; }
+  .sdot.active { background: var(--cyan); width: 42px; }
+  .sdot.done { background: rgba(0,200,255,0.32); }
+  #slabel { font-size: 0.88rem; color: var(--white); text-align: center; margin-top: 0.8rem; min-height: 2.8rem; line-height: 1.5; }
+  #slabel .snum { color: var(--cyan); font-family: 'Orbitron', sans-serif; font-size: 0.72rem; letter-spacing: 2px; display: block; margin-bottom: 2px; }
+  .pbar { width: 100%; height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 1rem; overflow: hidden; }
+  .pfill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--teal)); border-radius: 2px; transition: width 0.08s linear; }
+  .vctrl { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.2rem; }
+  .cbtn { background: rgba(0,200,255,0.08); border: 1px solid rgba(0,200,255,0.28); color: var(--cyan); border-radius: 8px; padding: 0.5rem 1.5rem; cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-size: 0.85rem; letter-spacing: 1px; transition: all 0.2s; }
+  .cbtn:hover { background: rgba(0,200,255,0.2); }
+
+  .ssteps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-top: 2rem; counter-reset: ss; }
+  .sc { position: relative; background: rgba(255,255,255,0.03); border: 1px solid rgba(0,229,192,0.15); border-radius: 16px; padding: 1.5rem; counter-increment: ss; }
+  .sc::before { content: counter(ss, decimal-leading-zero); font-family: 'Orbitron', sans-serif; font-size: 2.5rem; font-weight: 900; color: rgba(0,229,192,0.1); position: absolute; top: 1rem; right: 1rem; }
+  .sc h4 { color: var(--teal); font-size: 0.82rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .sc p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+  .bgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+  .bc { border-radius: 16px; padding: 1.75rem; border: 1px solid transparent; }
+  .bc.b1 { background: rgba(0,200,255,0.06); border-color: rgba(0,200,255,0.2); }
+  .bc.b2 { background: rgba(0,229,192,0.06); border-color: rgba(0,229,192,0.2); }
+  .bc.b3 { background: rgba(255,209,102,0.06); border-color: rgba(255,209,102,0.2); }
+  .bc h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .bc.b1 h3 { color: var(--cyan); }
+  .bc.b2 h3 { color: var(--teal); }
+  .bc.b3 h3 { color: var(--gold); }
+  .bc p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+  .cbox { background: rgba(0,200,255,0.04); border: 1px solid rgba(0,200,255,0.18); border-radius: 20px; padding: 3rem; text-align: center; margin-top: 2rem; }
+  .cbox p { color: var(--muted); max-width: 600px; margin: 0 auto; line-height: 1.8; }
+  .rcheck { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; padding: 0.5rem 1.2rem; background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); border-radius: 50px; font-size: 0.85rem; color: var(--coral); }
+
+  /* ===== AUTHOR ===== */
+  .author-wrap {
+    position: relative; z-index: 1;
+    padding: 6rem 2rem 5rem; text-align: center;
+    border-top: 1px solid rgba(0,200,255,0.1);
+    overflow: hidden;
+  }
+  .author-wrap::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(0,200,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .by-label { font-size: 0.72rem; letter-spacing: 5px; text-transform: uppercase; color: rgba(138,176,204,0.6); margin-bottom: 1.8rem; }
+  .author-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    background: linear-gradient(135deg, #b8d8f0 0%, #00c8ff 30%, #00e5c0 60%, #b0f0e4 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    line-height: 1.15; margin-bottom: 1rem;
+    animation: shimmer 5s ease-in-out infinite alternate;
+  }
+  @keyframes shimmer { from { filter: brightness(0.95); } to { filter: brightness(1.3); } }
+  .author-line { width: 140px; height: 1px; background: linear-gradient(90deg, transparent, var(--cyan), transparent); margin: 1.2rem auto; }
+  .author-sub { font-size: 0.82rem; letter-spacing: 3px; text-transform: uppercase; color: rgba(0,200,255,0.45); }
+  .author-tags { display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .atag { padding: 0.3rem 0.9rem; border: 1px solid rgba(0,200,255,0.2); border-radius: 50px; font-size: 0.75rem; color: var(--muted); letter-spacing: 1px; }
+
+  footer { position: relative; z-index: 1; text-align: center; padding: 1.5rem 2rem; color: var(--muted); font-size: 0.8rem; border-top: 1px solid rgba(255,255,255,0.05); }
+
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-10px); } }
+  .fi { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fi.vis { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Aqua<span>Flow</span></div>
+  <ul>
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#benefits">Benefits</a></li>
+    <li><a href="#author">Author</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">School Project · Energy Innovation</div>
+  <h1>AQUAFLOW<br><span class="hl">Saltwater Energy</span><br>for Coastal Security</h1>
+  <p class="hero-sub">Harnessing the ocean that surrounds us — a shift from imported oil to seawater ionic fuel cells for India's coastal transport.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">71%</div><div class="stat-label">Earth is Ocean</div></div>
+    <div class="stat"><div class="stat-num">85%</div><div class="stat-label">India Imports Oil</div></div>
+    <div class="stat"><div class="stat-num">40%</div><div class="stat-label">Humanity Near Coasts</div></div>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+  <svg class="wave-bg" viewBox="0 0 1440 200" preserveAspectRatio="none">
+    <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00c8ff"/><stop offset="100%" stop-color="#0a1628"/></linearGradient></defs>
+    <path fill="url(#wg)" d="M0,80 C240,160 480,0 720,80 C960,160 1200,0 1440,80 L1440,200 L0,200 Z">
+      <animate attributeName="d" dur="6s" repeatCount="indefinite"
+        values="M0,80 C240,160 480,0 720,80 C960,160 1200,0 1440,80 L1440,200 L0,200 Z;M0,100 C240,20 480,140 720,60 C960,0 1200,120 1440,60 L1440,200 L0,200 Z;M0,80 C240,160 480,0 720,80 C960,160 1200,0 1440,80 L1440,200 L0,200 Z"/>
+    </path>
+  </svg>
+</div>
+
+<section id="problem" class="fi">
+  <div class="stag">Part 01 — The Problem</div>
+  <h2>Why Our Oil Dependence<br>Is a National Security Risk</h2>
+  <div class="div"></div>
+  <div class="pgrid">
+    <div class="pc"><div class="ci">⚓</div><h3>Chokepoint Vulnerability</h3><p>Most of the world's oil travels through thin sea routes — like the Suez Canal or Strait of Malacca. A single war or accident can block them, halting all trade instantly.</p></div>
+    <div class="pc"><div class="ci">📦</div><h3>Import Dependency</h3><p>Countries like India import 85% of their oil. A single blockade can bankrupt the economy — we have no backup for our transport fuel. We are completely exposed.</p></div>
+  </div>
+  <div class="irony"><strong>The Irony:</strong> While we struggle for oil, 71% of the Earth is covered in saltwater. We are surrounded by energy — but we aren't using it.</div>
+</section>
+
+<section id="process" class="fi">
+  <div class="stag">Part 02 — The Solution</div>
+  <h2>AquaFlow: Seawater Ionic<br>Fuel Cell — Step by Step</h2>
+  <div class="div"></div>
+  <p style="color:var(--muted);margin-bottom:2rem;line-height:1.7;max-width:680px;">Instead of importing oil from thousands of miles away, we extract energy from the water right next to us. Press PLAY to watch the 20-second animated process below.</p>
+
+  <div class="vsec">
+    <div class="vtitle">▶  AQUAFLOW — IONIC FUEL CELL  ·  ANIMATED EXPLAINER</div>
+    <canvas id="pc" height="400"></canvas>
+    <div class="sdots">
+      <div class="sdot" id="d0"></div><div class="sdot" id="d1"></div>
+      <div class="sdot" id="d2"></div><div class="sdot" id="d3"></div><div class="sdot" id="d4"></div>
+    </div>
+    <div id="slabel"><span class="snum">READY</span>Press PLAY to begin the animated explainer</div>
+    <div class="pbar"><div class="pfill" id="pf" style="width:0%"></div></div>
+    <div class="vctrl">
+      <button class="cbtn" id="bplay">▶ PLAY</button>
+      <button class="cbtn" id="bpause">⏸ PAUSE</button>
+      <button class="cbtn" id="breset">↺ RESTART</button>
+    </div>
+  </div>
+
+  <div class="ssteps">
+    <div class="sc"><h4>The Resource</h4><p>Seawater contains Na⁺ (sodium) and Cl⁻ (chloride) ions — free charged particles acting as a natural electrolyte.</p></div>
+    <div class="sc"><h4>The Anode</h4><p>Aluminum (Al) or Zinc (Zn) is used as the anode — highly reactive with the seawater electrolyte solution.</p></div>
+    <div class="sc"><h4>The Reaction</h4><p>Al anode oxidises in the electrolyte, releasing free electrons (e⁻) that flow through the external circuit.</p></div>
+    <div class="sc"><h4>The Output</h4><p>Electron flow powers an electric motor for coastal vessels. Byproduct: harmless salt minerals + water. Zero CO₂.</p></div>
+  </div>
+</section>
+
+<section id="benefits" class="fi">
+  <div class="stag">Part 03 — Why It Matters</div>
+  <h2>Why AquaFlow is a<br>Game Changer</h2>
+  <div class="div"></div>
+  <div class="bgrid">
+    <div class="bc b1"><h3>🌊 Energy Sovereignty</h3><p>Coastal cities like Mumbai, Chennai, or Kochi can fuel local transport using the ocean itself. No foreign tankers needed.</p></div>
+    <div class="bc b2"><h3>🌿 Zero Pollution</h3><p>Unlike diesel, the byproduct is not CO₂. It is salt-based minerals and water — clean, sustainable, and non-toxic.</p></div>
+    <div class="bc b3"><h3>💰 Economic Stability</h3><p>Saves billions in foreign exchange. Shields the nation from global oil price shocks and geopolitical supply cuts.</p></div>
+  </div>
+</section>
+
+<section id="conclusion" class="fi">
+  <div class="stag">Part 04 — Conclusion</div>
+  <div class="cbox">
+    <h2>The Fuel That Cannot<br>Be Blocked</h2>
+    <p>AquaFlow solves the biggest problem for the 40% of humanity living near coasts: a fuel that cannot be embargoed, blocked, or controlled by any foreign nation. The ocean is always there.</p>
+    <div class="rcheck">⚠ Reality Check: Lower energy density than petrol — ideal for heavy-duty, low-speed coastal transport</div>
+  </div>
+</section>
+
+<!-- AUTHOR -->
+<div class="author-wrap fi" id="author">
+  <div class="by-label">Project Presented By</div>
+  <div class="author-name">Sankalp Mahapatra</div>
+  <div class="author-line"></div>
+  <div class="author-sub">AquaFlow · Coastal Energy Innovation</div>
+  <div class="author-tags">
+    <span class="atag">Energy Systems</span>
+    <span class="atag">Coastal Security</span>
+    <span class="atag">Electrochemistry</span>
+    <span class="atag">School Project</span>
+  </div>
+</div>
+
+<footer>AquaFlow — Saltwater Energy for Coastal Security &nbsp;·&nbsp; <span style="color:rgba(0,200,255,0.5)">Sankalp Mahapatra</span></footer>
+
+<script>
+const canvas = document.getElementById('pc');
+const ctx = canvas.getContext('2d');
+const slabel = document.getElementById('slabel');
+const pf = document.getElementById('pf');
+const dots = [0,1,2,3,4].map(i=>document.getElementById('d'+i));
+
+function resize() {
+  const w = canvas.parentElement.clientWidth - 48;
+  canvas.width = Math.min(w, 900);
+  canvas.height = Math.round(canvas.width * 0.46);
+}
+resize();
+window.addEventListener('resize', ()=>{ resize(); draw(t); });
+
+// 20 seconds @ 60fps = 1200 frames. Each step = 240 frames = 4s
+const TOTAL = 1200;
+const STEPS = [
+  { s:0,    e:240,  n:'STEP 01 / 05', txt:'Seawater is collected into the fuel cell chamber — Na⁺ and Cl⁻ ions present as natural electrolyte' },
+  { s:240,  e:480,  n:'STEP 02 / 05', txt:'Aluminum (Al) anode and Carbon (C) cathode are inserted into the seawater chamber' },
+  { s:480,  e:720,  n:'STEP 03 / 05', txt:'Oxidation reaction begins at anode: Al → Al³⁺ + 3e⁻  — electrons released into external circuit' },
+  { s:720,  e:960,  n:'STEP 04 / 05', txt:'Electrons flow through the wire from anode to cathode — generating usable electrical current' },
+  { s:960,  e:1200, n:'STEP 05 / 05', txt:'Electric motor powered — coastal vessel propelled! Byproduct: salt minerals + H₂O · Zero CO₂ ✓' },
+];
+
+let t=0, running=false, af=null;
+
+const L=(a,b,x)=>a+(b-a)*Math.min(1,Math.max(0,x));
+const E=(x)=>x<0.5?2*x*x:-1+(4-2*x)*x;
+const P=(t,s,d)=>Math.min(1,Math.max(0,(t-s)/d));
+
+function draw(t) {
+  const W=canvas.width, H=canvas.height, sc=W/900;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#020d1a'; ctx.fillRect(0,0,W,H);
+
+  // grid
+  ctx.strokeStyle='rgba(0,180,255,0.03)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=45*sc){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=45*sc){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const cX=W*0.08, cY=H*0.18, cW=W*0.46, cH=H*0.58;
+
+  // STEP 1 — water fill (0-240 frames)
+  const s1=E(P(t,0,200));
+  const waterY=cY+cH-cH*0.72*s1;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(cX,cY,cW,cH); ctx.clip();
+  const wg=ctx.createLinearGradient(0,waterY,0,cY+cH);
+  wg.addColorStop(0,`rgba(0,80,170,${0.82*s1})`);
+  wg.addColorStop(1,`rgba(0,15,55,${0.95*s1})`);
+  ctx.fillStyle=wg;
+  ctx.beginPath(); ctx.moveTo(cX,waterY);
+  for(let wx=cX;wx<=cX+cW;wx++){
+    ctx.lineTo(wx, waterY+Math.sin((wx-cX)/cW*Math.PI*5+t*0.07)*3*sc);
+  }
+  ctx.lineTo(cX+cW,cY+cH); ctx.lineTo(cX,cY+cH); ctx.closePath(); ctx.fill(); ctx.restore();
+
+  // cell border
+  ctx.strokeStyle=`rgba(0,200,255,${0.4+0.25*s1})`; ctx.lineWidth=2*sc;
+  ctx.strokeRect(cX,cY,cW,cH);
+  ctx.globalAlpha=s1; ctx.fillStyle='rgba(0,200,255,0.6)'; ctx.font=`${10*sc}px 'Space Grotesk'`;
+  ctx.fillText('SEAWATER ELECTROLYTE CHAMBER', cX, cY-8*sc); ctx.globalAlpha=1;
+
+  // ions
+  const ia=E(P(t,60,140));
+  if(ia>0){
+    for(let i=0;i<14;i++){
+      const isNa=i%2===0;
+      const ix=cX+16*sc+(Math.sin(i*1.9+t*0.022)*0.42+0.5)*(cW-32*sc);
+      const iy=waterY+8*sc+(Math.cos(i*2.7+t*0.028)*0.42+0.5)*(cH-(waterY-cY)-16*sc);
+      ctx.globalAlpha=ia*0.9;
+      ctx.fillStyle=isNa?'#00c8ff':'#00e5c0';
+      ctx.beginPath(); ctx.arc(ix,iy,5*sc,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha=ia*0.8; ctx.fillStyle='#eef'; ctx.font=`bold ${8*sc}px monospace`;
+      ctx.fillText(isNa?'Na⁺':'Cl⁻',ix-8*sc,iy+3*sc); ctx.globalAlpha=1;
+    }
+  }
+
+  // STEP 2 — electrodes (240-480)
+  const s2=E(P(t,240,180));
+  if(s2>0){
+    // Anode
+    const aX=cX+cW*0.26-7*sc, aW=14*sc;
+    const aBot=L(cY-50*sc,cY+cH*0.88,s2);
+    const ag=ctx.createLinearGradient(aX,0,aX+aW,0);
+    ag.addColorStop(0,'#7aa8c4'); ag.addColorStop(0.5,'#d4eaf8'); ag.addColorStop(1,'#7aa8c4');
+    ctx.fillStyle=ag; ctx.fillRect(aX,cY+6*sc,aW,aBot-(cY+6*sc));
+    ctx.strokeStyle='rgba(180,220,255,0.5)'; ctx.lineWidth=1*sc;
+    ctx.strokeRect(aX,cY+6*sc,aW,aBot-(cY+6*sc));
+    ctx.globalAlpha=s2;
+    ctx.fillStyle='#d4eaf8'; ctx.font=`bold ${9*sc}px monospace`;
+    ctx.fillText('Al',aX+1*sc,cY+6*sc-5*sc);
+    ctx.fillStyle='rgba(180,215,255,0.7)'; ctx.font=`${8*sc}px monospace`;
+    ctx.fillText('ANODE',aX-5*sc,cY+6*sc-16*sc); ctx.globalAlpha=1;
+
+    // Cathode
+    const cCX=cX+cW*0.7-7*sc;
+    const cBot=L(cY-50*sc,cY+cH*0.88,s2);
+    ctx.fillStyle='#1a1a1a'; ctx.fillRect(cCX,cY+6*sc,aW,cBot-(cY+6*sc));
+    ctx.strokeStyle='rgba(120,120,120,0.5)'; ctx.strokeRect(cCX,cY+6*sc,aW,cBot-(cY+6*sc));
+    ctx.globalAlpha=s2;
+    ctx.fillStyle='#bbb'; ctx.font=`bold ${9*sc}px monospace`;
+    ctx.fillText('C',cCX+3*sc,cY+6*sc-5*sc);
+    ctx.fillStyle='rgba(170,170,170,0.65)'; ctx.font=`${8*sc}px monospace`;
+    ctx.fillText('CATHODE',cCX-8*sc,cY+6*sc-16*sc); ctx.globalAlpha=1;
+  }
+
+  // STEP 3 — reaction bubbles (480-720)
+  const s3=E(P(t,480,150));
+  if(s3>0&&s2>0.7){
+    const aX=cX+cW*0.26;
+    for(let b=0;b<9;b++){
+      const bp=((t*0.035+b*0.65)%1);
+      const bxo=aX+Math.sin(b*1.8)*5*sc;
+      const by2=L(cY+cH*0.85,waterY-8*sc,bp);
+      ctx.globalAlpha=s3*(1-bp)*0.85;
+      ctx.fillStyle='#ffd166';
+      ctx.beginPath(); ctx.arc(bxo,by2,(2.5+b%3)*sc,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha=1;
+    }
+    ctx.globalAlpha=s3;
+    const lx=cX+cW*0.26-55*sc;
+    ctx.fillStyle='#ffd166'; ctx.font=`bold ${10*sc}px 'Space Grotesk'`;
+    ctx.fillText('OXIDATION',lx,cY+cH*0.42);
+    ctx.fillStyle='rgba(255,200,50,0.7)'; ctx.font=`${9*sc}px monospace`;
+    ctx.fillText('Al → Al³⁺ + 3e⁻',lx,cY+cH*0.42+14*sc);
+    ctx.globalAlpha=1;
+  }
+
+  // STEP 4 — wire + electrons (720-960)
+  const s4=E(P(t,720,150));
+  if(s4>0&&s2>0.7){
+    const aXc=cX+cW*0.26, catXc=cX+cW*0.7;
+    const wY=cY-22*sc;
+    ctx.strokeStyle=`rgba(255,200,50,${0.55*s4})`; ctx.lineWidth=2.5*sc;
+    ctx.beginPath();
+    ctx.moveTo(aXc,cY+6*sc); ctx.lineTo(aXc,wY);
+    ctx.lineTo(catXc,wY); ctx.lineTo(catXc,cY+6*sc); ctx.stroke();
+
+    ctx.globalAlpha=s4; ctx.fillStyle='#ffd166'; ctx.font=`${9*sc}px 'Space Grotesk'`;
+    ctx.fillText('e⁻  ELECTRON FLOW  →',(aXc+catXc)/2-52*sc,wY-8*sc); ctx.globalAlpha=1;
+
+    // 6 moving electron dots
+    const upL=cY+6*sc-wY, acL=catXc-aXc, totL=upL+acL+upL;
+    for(let i=0;i<6;i++){
+      const pos=((t*0.005+i/6)%1)*totL;
+      let ex,ey;
+      if(pos<upL){ex=aXc;ey=cY+6*sc-pos;}
+      else if(pos<upL+acL){ex=aXc+(pos-upL);ey=wY;}
+      else{ex=catXc;ey=wY+(pos-upL-acL);}
+      ctx.globalAlpha=s4*0.95; ctx.fillStyle='#ffd166';
+      ctx.beginPath(); ctx.arc(ex,ey,4.5*sc,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#1a0'; ctx.font=`bold ${7*sc}px monospace`;
+      ctx.fillText('e⁻',ex-5*sc,ey+3*sc); ctx.globalAlpha=1;
+    }
+  }
+
+  // STEP 5 — motor + vessel + byproduct (960-1200)
+  const s5=E(P(t,960,150));
+  if(s5>0){
+    const mx=W*0.79, my=H*0.36, mr=44*sc*s5;
+    // wire to motor
+    if(s2>0.7){
+      const catXc=cX+cW*0.7, wY=cY-22*sc;
+      ctx.strokeStyle=`rgba(0,229,192,${0.45*s5})`; ctx.lineWidth=2*sc; ctx.setLineDash([6*sc,4*sc]);
+      ctx.beginPath(); ctx.moveTo(catXc,wY);
+      ctx.bezierCurveTo(catXc+50*sc,wY-20*sc,mx-50*sc,my-65*sc,mx,my-mr);
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    // glow
+    ctx.globalAlpha=0.1*s5; ctx.fillStyle='#00e5c0';
+    ctx.beginPath(); ctx.arc(mx,my,mr*2,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
+    // body
+    ctx.fillStyle='#061e28'; ctx.strokeStyle='#00e5c0'; ctx.lineWidth=2*sc;
+    ctx.beginPath(); ctx.arc(mx,my,mr,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    // spinning blades
+    ctx.save(); ctx.translate(mx,my); ctx.rotate(t*0.1*s5);
+    for(let b=0;b<4;b++){
+      ctx.rotate(Math.PI/2); ctx.fillStyle='rgba(0,229,192,0.82)';
+      ctx.beginPath(); ctx.ellipse(0,-mr*0.58,4*sc,mr*0.33,0,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+    ctx.globalAlpha=s5;
+    ctx.fillStyle='#00e5c0'; ctx.font=`bold ${11*sc}px 'Space Grotesk'`;
+    ctx.fillText('MOTOR',mx-22*sc,my+mr+16*sc);
+    ctx.fillStyle='rgba(0,229,192,0.55)'; ctx.font=`${8.5*sc}px 'Space Grotesk'`;
+    ctx.fillText('ELECTRIC OUTPUT',mx-38*sc,my+mr+28*sc);
+
+    // vessel
+    const vx=W*0.74, vy=H*0.75;
+    ctx.fillStyle=`rgba(0,90,150,${0.75*s5})`;
+    ctx.beginPath(); ctx.moveTo(vx-55*sc,vy); ctx.lineTo(vx-65*sc,vy+18*sc); ctx.lineTo(vx+65*sc,vy+18*sc); ctx.lineTo(vx+55*sc,vy); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=`rgba(0,200,255,${0.65*s5})`; ctx.lineWidth=1.5*sc; ctx.stroke();
+    ctx.fillStyle=`rgba(0,160,210,${0.55*s5})`;
+    ctx.fillRect(vx-12*sc,vy-24*sc,24*sc,24*sc);
+    ctx.fillStyle='rgba(0,229,192,0.7)'; ctx.font=`${8*sc}px 'Space Grotesk'`;
+    ctx.fillText('COASTAL VESSEL',vx-45*sc,vy+32*sc);
+
+    // byproduct
+    const bx2=cX+cW+12*sc, byy=cY+cH*0.42;
+    ctx.fillStyle=`rgba(3,18,10,${0.85*s5})`;
+    ctx.beginPath(); ctx.roundRect(bx2,byy-16*sc,92*sc,68*sc,8*sc); ctx.fill();
+    ctx.strokeStyle=`rgba(0,229,192,${0.38*s5})`; ctx.lineWidth=1*sc; ctx.stroke();
+    ctx.fillStyle='#00e5c0'; ctx.font=`bold ${9*sc}px 'Space Grotesk'`;
+    ctx.fillText('BYPRODUCT',bx2+6*sc,byy+2*sc);
+    ctx.fillStyle='rgba(200,235,255,0.72)'; ctx.font=`${8.5*sc}px monospace`;
+    ctx.fillText('Salt minerals',bx2+6*sc,byy+15*sc);
+    ctx.fillText('Water  H₂O',bx2+6*sc,byy+28*sc);
+    ctx.fillStyle='rgba(0,229,192,0.65)'; ctx.font=`bold ${8.5*sc}px 'Space Grotesk'`;
+    ctx.fillText('✓ ZERO CO₂',bx2+6*sc,byy+44*sc);
+    ctx.globalAlpha=1;
+  }
+
+  // dots + label
+  const cs=STEPS.findIndex(s=>t>=s.s&&t<s.e);
+  const si=t>=TOTAL?4:cs<0?0:cs;
+  dots.forEach((d,i)=>{
+    d.className='sdot';
+    if(i===si)d.classList.add('active');
+    else if(i<si||t>=TOTAL)d.classList.add('done');
+  });
+  if(t===0){ slabel.innerHTML='<span class="snum">READY</span>Press PLAY to begin the animated explainer'; }
+  else{ slabel.innerHTML=`<span class="snum">${STEPS[si].n}</span>${STEPS[si].txt}`; }
+  pf.style.width=(t/TOTAL*100).toFixed(1)+'%';
+}
+
+function animate(){
+  if(!running)return;
+  t+=1; if(t>=TOTAL){t=TOTAL;running=false;}
+  draw(t); af=requestAnimationFrame(animate);
+}
+document.getElementById('bplay').addEventListener('click',()=>{
+  if(t>=TOTAL)t=0; running=true; cancelAnimationFrame(af); animate();
+});
+document.getElementById('bpause').addEventListener('click',()=>{ running=false; cancelAnimationFrame(af); });
+document.getElementById('breset').addEventListener('click',()=>{ running=false; cancelAnimationFrame(af); t=0; draw(0); });
+
+draw(0);
+
+const obs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('vis');}),{threshold:0.1});
+document.querySelectorAll('.fi').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
